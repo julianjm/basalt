@@ -301,8 +301,9 @@ int cache_size(Context& context) {
                 // slots' count after it, in running states of its own size (the first card's session with its head, on a
                 // layer split too), and those blocks are mapped too
                 const uint64_t limit = (uint64_t) o.checkpoint_pool_mib << 20;
-                pf.checkpoints = checkpoint_blocks(bytes, parts, limit, o.prompt_cache, 0).pinned;
-                pf.checkpoint_topup = checkpoint_topup(pf.checkpoints, lb.checkpoint, limit, o.prompt_cache, o.batch);
+                pf.checkpoints = checkpoint_blocks(bytes, parts, limit, o.prompt_cache, 0, o.slot_checkpoints).pinned;
+                pf.checkpoint_topup = checkpoint_topup(pf.checkpoints, lb.checkpoint, limit, o.prompt_cache, o.batch,
+                                                       o.slot_checkpoints);
             }
             const PinBytes pb_plan = pinned_after_cache(pf);
             la.pinned = pb_plan.total();

@@ -149,15 +149,17 @@ int run_conv_cache_test() {
     }
     {
         const uint64_t mib = 1ull << 20;
-        check(pool_checkpoints(4096 * mib, 128 * mib, 6, 64) == 31, "a 4 GiB pool of 128 MiB checkpoints: 32 fit, one for the save");
-        check(pool_checkpoints(4096 * mib, 128 * mib, 6, 0) == 6, "one chain: never past --prompt-cache");
-        check(pool_checkpoints(4096 * mib, 128 * mib, 6, 1) == 9, "one slot: the solo chain and slot 0's three, no chain set aside");
-        check(pool_checkpoints(4096 * mib, 128 * mib, 6, 2) == 18, "two slots: two chains of --prompt-cache, three per slot");
-        check(pool_most(6, 0) == 6 && pool_most(6, 1) == 9 && pool_most(6, 2) == 18 && pool_most(0, 1) == 0,
+        check(pool_checkpoints(4096 * mib, 128 * mib, 6, 64, 3) == 31, "a 4 GiB pool of 128 MiB checkpoints: 32 fit, one for the save");
+        check(pool_checkpoints(4096 * mib, 128 * mib, 6, 0, 3) == 6, "one chain: never past --prompt-cache");
+        check(pool_checkpoints(4096 * mib, 128 * mib, 6, 1, 3) == 9, "one slot: the solo chain and slot 0's three, no chain set aside");
+        check(pool_checkpoints(4096 * mib, 128 * mib, 6, 2, 3) == 18, "two slots: two chains of --prompt-cache, three per slot");
+        check(pool_most(6, 0, 3) == 6 && pool_most(6, 1, 3) == 9 && pool_most(6, 2, 3) == 18 && pool_most(0, 1, 3) == 0,
               "the chains' limit: more slots never hold fewer");
-        check(pool_checkpoints(200 * mib, 128 * mib, 6, 8) == 0, "a pool of fewer than two checkpoints: 0");
-        check(pool_checkpoints(0, 0, 6, 4) == 24, "checkpoints of no bytes: the chains' own limit");
-        check(pool_checkpoints(4096 * mib, 128 * mib, 0, 4) == 0, "--prompt-cache 0: none");
+        check(pool_checkpoints(200 * mib, 128 * mib, 6, 8, 3) == 0, "a pool of fewer than two checkpoints: 0");
+        check(pool_checkpoints(0, 0, 6, 4, 3) == 24, "checkpoints of no bytes: the chains' own limit");
+        check(pool_checkpoints(4096 * mib, 128 * mib, 0, 4, 3) == 0, "--prompt-cache 0: none");
+        check(pool_most(16, 4, 16) == 96 && pool_most(6, 1, 2) == 8 && pool_most(0, 4, 16) == 0, "--slot-checkpoints in every slot");
+        check(pool_checkpoints(4096 * mib, 128 * mib, 16, 4, 16) == 31, "--slot-checkpoints: the pool's bytes still bound them");
     }
     {
         const std::vector<std::vector<uint64_t>> chains = {{1, 9, 12}, {}, {2, 5}, {3}};
@@ -171,11 +173,11 @@ int run_conv_cache_test() {
     }
     {
         const uint64_t mib = 1ull << 20;
-        const size_t pool = pool_checkpoints(4096 * mib, 800 * mib, 6, 4);
+        const size_t pool = pool_checkpoints(4096 * mib, 800 * mib, 6, 4, 3);
         check(pool == 4 && pool_only_fits_roots(pool, 4), "one root per slot can fill the reserved pool");
         const auto v = pool_victim({{1}, {2}, {3}, {4, 5}});
         check(v.first == 3 && v.second == 1, "four roots leave the newest turn as the only victim");
-        const size_t room = pool_checkpoints(4800 * mib, 800 * mib, 6, 4);
+        const size_t room = pool_checkpoints(4800 * mib, 800 * mib, 6, 4, 3);
         check(room == 5 && !pool_only_fits_roots(room, 4), "one turn fits past the roots and the save block");
         check(pool_only_fits_roots(3, 4) && !pool_only_fits_roots(2, 1) && !pool_only_fits_roots(0, 4),
               "a smaller active pool can fill with roots; solo and disabled pools stay quiet");

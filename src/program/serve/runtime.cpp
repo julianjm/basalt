@@ -591,7 +591,7 @@ bool Runtime::slot_turn_checkpoint(int b) {
         for (ConvCheckpoint& k : sl.checks) k.anchor = false;
     const bool has_anchor = std::any_of(sl.checks.begin(), sl.checks.end(), [](const ConvCheckpoint& k) { return k.anchor; });
     const size_t strides = (size_t) std::count_if(sl.checks.begin(), sl.checks.end(), is_stride<ConvCheckpoint>);
-    const size_t most = basalt::program::conv_cache::kSlotCheckpoints + (has_media_prefix ? 1 : 0) +
+    const size_t most = (size_t) o.slot_checkpoints + (has_media_prefix ? 1 : 0) +
                         (has_media_end ? 1 : 0) + (has_anchor ? 1 : 0) + strides;
     while (sl.checks.size() >= most) {
         const size_t oldest = slot_checkpoint_victim(sl.checks, media_prefix, media_end);
@@ -628,7 +628,7 @@ void Runtime::trim_check_pool(bool strides_only) {
             }
             held += chains[i]->size();
         }
-        const size_t most = basalt::program::conv_cache::pool_most(o.prompt_cache, o.batch);
+        const size_t most = basalt::program::conv_cache::pool_most(o.prompt_cache, o.batch, o.slot_checkpoints);
         if (held <= most && (check_bytes == 0 || held_bytes <= check_pool * check_bytes)) return;
         auto [chain, at] = pool_stride_victim(chains);
         if (chain == chains.size() && strides_only) return;

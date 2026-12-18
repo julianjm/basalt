@@ -194,7 +194,7 @@ int resident_plan(Context& context) {
                                     : 0);
             }
             const CheckpointBlocks cb = checkpoint_blocks(bytes, parts, (uint64_t) o.checkpoint_pool_mib << 20,
-                                                          o.prompt_cache, 0);
+                                                          o.prompt_cache, 0, o.slot_checkpoints);
             if (cb.pool == 0)
                 return fatal_start_error("--checkpoint-pool-mib " + std::to_string(o.checkpoint_pool_mib) +
                                          " fits fewer than two checkpoints of this model (" +
